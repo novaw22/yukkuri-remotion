@@ -2,7 +2,7 @@ import {Audio, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {AbsoluteFill} from 'remotion';
 import {TalkSequence} from './yukkuri/Talk/TalkSequence';
 import {YukkuriSequence} from './yukkuri/YukkuriSequence';
-import React from 'react';
+import React, {useEffect} from 'react';
 import {SUBTITLE_HEIGHT_PX, zIndex} from './constants';
 import {VideoConfig} from './yukkuri/yukkuriVideoConfig';
 import {getTotalFramesBeforeSection} from './utils/getTotalFramesBeforeSection';
@@ -11,6 +11,24 @@ import {LoopedOffthreadVideo} from './components/LoopedOffthreadVideo';
 export const YukkuriVideo: React.FC<{
   videoConfig: VideoConfig;
 }> = ({videoConfig}) => {
+  useEffect(() => {
+    const images = new Set<string>();
+    for (const section of videoConfig.sections) {
+      if (section.backgroundImage) {
+        images.add(section.backgroundImage);
+      }
+      for (const talk of section.talks) {
+        if (talk.backgroundImage) {
+          images.add(talk.backgroundImage);
+        }
+      }
+    }
+    images.forEach((src) => {
+      const img = new Image();
+      img.src = staticFile(src);
+    });
+  }, [videoConfig]);
+
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {videoConfig.sections.map((section, index) => {
@@ -56,15 +74,37 @@ export const YukkuriVideo: React.FC<{
                   )}
                 </>
               )}
+              {section.backgroundImage && (
+                <>
+                  <Img
+                    src={staticFile(section.backgroundImage)}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                    }}
+                  />
+                  {section.showBgVideoOverlay && (
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                        backdropFilter: 'blur(4px)',
+                        zIndex: '0',
+                      }}
+                    />
+                  )}
+                </>
+              )}
             </Sequence>
 
             <TalkSequence
               {...section}
               fromFramesMap={fromFrameMap}
               totalFrames={cumulateFrames + section.totalFrames}
+              audioDir={videoConfig.audioDir}
             />
-
-            <YukkuriSequence {...section} fromFramesMap={fromFrameMap} />
 
             {section.beforeMovie && (
               <Sequence
@@ -97,6 +137,7 @@ export const YukkuriVideo: React.FC<{
           </React.Fragment>
         );
       })}
+      <YukkuriSequence videoConfig={videoConfig} />
 
       <div style={logoStyle}>
         <Img src={staticFile('image/yukkurilogo.png')} />
@@ -127,3 +168,5 @@ const logoStyle: React.CSSProperties = {
   opacity: 0.8,
   zIndex: zIndex.anyValue,
 };
+
+

@@ -1,7 +1,13 @@
 import {continueRender, delayRender, staticFile} from 'remotion';
 
 export function loadFont() {
-	const waitForFont = delayRender();
+	const waitForFont = delayRender('load-font');
+
+	// During rendering in environments without a DOM, skip font loading.
+	if (typeof document === 'undefined' || typeof FontFace === 'undefined') {
+		continueRender(waitForFont);
+		return;
+	}
 
 	// Const font = new FontFace(
 	// 	`GenshinGothic`,
@@ -21,7 +27,11 @@ export function loadFont() {
 		.load()
 		.then(() => {
 			document.fonts.add(font);
-			continueRender(waitForFont);
 		})
-		.catch((err) => console.log('Error loading font', err));
+		.catch((err) => {
+			console.warn('Error loading font', err);
+		})
+		.finally(() => {
+			continueRender(waitForFont);
+		});
 }

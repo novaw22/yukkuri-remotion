@@ -1,0 +1,48 @@
+{
+  "videoId": "test-voice",
+  "title": "VoiceVox Test",
+  "metadata": {
+    "topic": "test",
+    "language": "ja",
+    "estimatedDuration": 30
+  },
+  "settings": {
+    "bgm": "/audio/bgm/bgm.mp3",
+    "bgmVolume": 0.3,
+    "backgroundImage": "/bg-image.jpg"
+  },
+  "scenes": [
+    {
+      "sceneId": 1,
+      "speaker": "reimu",
+      "text": "こんにちは！私は霊夢です",
+      "emotion": "neutral",
+      "face": "normal",
+      "audioDuration": 2.72
+    },
+    {
+      "sceneId": 2,
+      "speaker": "marisa",
+      "text": "やあ、僕は魔理沙だぜ",
+      "emotion": "neutral",
+      "face": "normal",
+      "audioDuration": 2.72
+    },
+    {
+      "sceneId": 3,
+      "speaker": "reimu",
+      "text": "VoiceVoxのテストをしています",
+      "emotion": "happy",
+      "face": "nikkori",
+      "audioDuration": 2.506667
+    },
+    {
+      "sceneId": 4,
+      "speaker": "marisa",
+      "text": "うまく動いてるといいな",
+      "emotion": "neutral",
+      "face": "normal",
+      "audioDuration": 2.048
+    }
+  ]
+}

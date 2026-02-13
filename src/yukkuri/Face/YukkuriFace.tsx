@@ -7,16 +7,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {
-  MarisaFaceByFrame,
-  ReimuFaceByFrame,
-} from '../../../transcripts/FaceByFrame';
-import {
-  MarisaMouthByFrame,
-  ReimuMouthByFrame,
-} from '../../../transcripts/MouthByFrame';
 import {FPS, zIndex} from '../../constants';
-import {kuchipakuMap} from '../yukkuriVideoConfig';
+import {FaceMouthMaps} from '../../utils/buildFaceMouthMaps';
 
 export type MOUTH_TYPE = 'OPEN' | 'CLOSE';
 
@@ -39,6 +31,7 @@ export type ReimuProps = {
   isKuchipaku?: boolean;
   isReimu?: boolean;
   mouth?: MOUTH_TYPE;
+  maps?: FaceMouthMaps;
 };
 
 const DEFAULT_REIMU_SIZE_PX = 320;
@@ -84,6 +77,7 @@ export const YukkuriFace: React.FC<ReimuProps> = ({
   sizePx,
   isReimu,
   mouth,
+  maps,
 }) => {
   const imageDirectory = useMemo(
     () => (isReimu ? 'reimu' : 'marisa'),
@@ -110,6 +104,7 @@ export const YukkuriFace: React.FC<ReimuProps> = ({
         imageDirectory={imageDirectory}
         isReimu={isReimu}
         mouth={mouth}
+        maps={maps}
       />
     </div>
   );
@@ -180,8 +175,9 @@ export const Face = (props: {
   sizePx?: number;
   isReimu?: boolean;
   imageDirectory: string;
+  maps?: FaceMouthMaps;
 }) => {
-  const {face, mouth, sizePx, isReimu, imageDirectory} = props;
+  const {face, mouth, sizePx, isReimu, imageDirectory, maps} = props;
 
   // Multiply by 1.2 because Marisa is bit smaller compared to Reimu
   const faceSizePx =
@@ -221,16 +217,21 @@ export const Face = (props: {
   }, [frame, eyeImagePath]);
 
   const eyeImageStr = useMemo(
-    () =>
-      isReimu
-        ? eyeImage[ReimuFaceByFrame[frame]]
-        : eyeImage[MarisaFaceByFrame[frame]],
-    [frame]
+    () => {
+      const faceKey = isReimu
+        ? maps?.reimuFaceByFrame[frame]
+        : maps?.marisaFaceByFrame[frame];
+      return eyeImage[faceKey || 'default'];
+    },
+    [frame, isReimu, maps]
   );
 
   const mouthImageStr = useMemo(
-    () => (isReimu ? ReimuMouthByFrame[frame] : MarisaMouthByFrame[frame]),
-    [frame]
+    () =>
+      (isReimu
+        ? maps?.reimuMouthByFrame[frame]
+        : maps?.marisaMouthByFrame[frame]) || '05',
+    [frame, isReimu, maps]
   );
 
   return (

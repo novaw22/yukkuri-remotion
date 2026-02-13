@@ -43,6 +43,7 @@ export type VoiceConfig = {
 	face?: string;
 	mouth?: MouthType;
 	image?: Image;
+	backgroundImage?: string;
 	backgroundVideo?: BackgroundVideo;
 	audio?: Audio;
 	customObjectKey?: CustomObjectKeys;
@@ -55,6 +56,7 @@ export type VoiceConfig = {
 export type kuchipakuMap = {frames: number[]; amplitude: number[]};
 
 export type VideoConfig = {
+	audioDir?: string;
 	sections: {
 		title: string;
 		fromFramesMap: {[key in number]: number};
@@ -63,6 +65,7 @@ export type VideoConfig = {
 		bgmSrc?: string;
 		bgmVolume?: number;
 		backgroundVideo?: string;
+		backgroundImage?: string;
 		showBgVideoOverlay?: boolean;
 		beforeMovie?: string;
 		beforeMovieFrames?: number;

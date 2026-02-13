@@ -1,4 +1,4 @@
-import {Audio, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {CustomObjects} from '../../../transcripts/CustomObjects';
 import {SUBTITLE_HEIGHT_PX, TALK_GAP_FRAMES} from '../../constants';
 import {SubtitleWithBackground} from '../../Subtitle/SubtitleBackground';
@@ -11,7 +11,14 @@ export type TalkProps = {
     talks: VoiceConfig[];
     index: number;
   };
+  audioDir?: string;
+  disableBackgroundImage?: boolean;
 };
+
+const getTalkAudioSrc = (id: string, audioDir?: string) =>
+  audioDir
+    ? staticFile(`audio/yukkuri/${audioDir}/${id}.wav`)
+    : staticFile(`audio/yukkuri/${id}.wav`);
 
 const getDurationInFrames = (voiceConfig: VoiceConfig) =>
   voiceConfig.customDuration ||
@@ -38,7 +45,13 @@ const getBackgroundVideoDuration = (
   return duration;
 };
 
-export const Talk: React.FC<TalkProps> = ({voiceConfig, from, meta}) => {
+export const Talk: React.FC<TalkProps> = ({
+  voiceConfig,
+  from,
+  meta,
+  audioDir,
+  disableBackgroundImage,
+}) => {
   const hasAudio = Boolean(voiceConfig.id) || Boolean(voiceConfig.ids);
 
   const CustomObject = voiceConfig.customObjectKey
@@ -49,6 +62,19 @@ export const Talk: React.FC<TalkProps> = ({voiceConfig, from, meta}) => {
 
   return (
     <>
+      {voiceConfig.backgroundImage && !disableBackgroundImage && (
+        <Sequence durationInFrames={durationInFrames} from={from || 0}>
+          <AbsoluteFill style={backgroundImageWrapperStyle}>
+            <Img
+              src={staticFile(voiceConfig.backgroundImage)}
+              style={{
+                ...backgroundImageStyle,
+                objectFit: 'cover',
+              }}
+            />
+          </AbsoluteFill>
+        </Sequence>
+      )}
       <Sequence durationInFrames={durationInFrames} from={from}>
         <SubtitleWithBackground
           subtitle={voiceConfig.textForDisplay || voiceConfig.text}
@@ -58,11 +84,13 @@ export const Talk: React.FC<TalkProps> = ({voiceConfig, from, meta}) => {
           (voiceConfig.ids && voiceConfig.ids.length > 0 ? (
             voiceConfig.ids.map((id) => {
               return (
-                <Audio key={id} src={staticFile(`audio/yukkuri/${id}.wav`)} />
+                <Audio key={id} src={getTalkAudioSrc(id, audioDir)} />
               );
             })
           ) : (
-            <Audio src={staticFile(`audio/yukkuri/${voiceConfig.id}.wav`)} />
+            voiceConfig.id ? (
+              <Audio src={getTalkAudioSrc(voiceConfig.id, audioDir)} />
+            ) : null
           ))}
       </Sequence>
 
@@ -145,6 +173,18 @@ const imagePosition: React.CSSProperties = {
 const imageStyle: React.CSSProperties = {
   objectFit: 'contain',
   padding: '40px',
+  width: '100%',
+  height: '100%',
+};
+
+const backgroundImageWrapperStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  backgroundColor: 'transparent',
+  zIndex: 0,
+};
+
+const backgroundImageStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
 };
